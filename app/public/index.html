@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Player Wallet (demo)</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <h1>Player Wallet</h1>
+      <p class="tagline">A demo wallet for practising test automation. No real money is involved.</p>
+    </header>
+
+    <main>
+      <div id="error" role="alert" class="notice notice-error"></div>
+      <div id="notice" role="status" class="notice notice-ok"></div>
+
+      <section id="auth-view" class="auth" hidden>
+        <form id="register-form" class="card" aria-labelledby="register-heading" novalidate>
+          <h2 id="register-heading">Create an account</h2>
+          <label for="reg-email">Email</label>
+          <input id="reg-email" name="email" type="email" autocomplete="email" />
+          <label for="reg-password">Password</label>
+          <input id="reg-password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint" />
+          <p id="password-hint" class="hint">At least 8 characters, with a letter and a number.</p>
+          <label for="reg-dob">Date of birth</label>
+          <input id="reg-dob" name="dateOfBirth" type="date" />
+          <label class="check">
+            <input name="welcomeBonus" type="checkbox" />
+            Claim the welcome bonus: 100% of your first deposit, up to $100.00
+          </label>
+          <button type="submit">Create account</button>
+        </form>
+
+        <form id="login-form" class="card" aria-labelledby="login-heading" novalidate>
+          <h2 id="login-heading">Log in</h2>
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" />
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" />
+          <button type="submit">Log in</button>
+        </form>
+      </section>
+
+      <section id="wallet-view" hidden>
+        <div class="wallet-header">
+          <div>
+            <h2>Your wallet</h2>
+            <p>Logged in as <span id="player-email"></span></p>
+          </div>
+          <button id="logout" type="button" class="secondary">Log out</button>
+        </div>
+
+        <div class="grid">
+          <section class="card" aria-labelledby="balance-heading">
+            <h3 id="balance-heading">Balance</h3>
+            <dl class="balances">
+              <div><dt>Cash</dt><dd data-testid="cash-balance"></dd></div>
+              <div><dt>Bonus</dt><dd data-testid="bonus-balance"></dd></div>
+              <div><dt>Total</dt><dd data-testid="total-balance"></dd></div>
+            </dl>
+            <p data-testid="bonus-progress" class="hint" hidden></p>
+          </section>
+
+          <section class="card" aria-labelledby="identity-heading">
+            <h3 id="identity-heading">Identity</h3>
+            <p data-testid="identity-status"></p>
+            <button id="verify" type="button">Verify identity</button>
+            <p class="hint">Withdrawals need a verified identity. In this demo the check passes instantly.</p>
+          </section>
+        </div>
+
+        <div class="grid">
+          <form id="deposit-form" class="card" aria-labelledby="deposit-heading" novalidate>
+            <h3 id="deposit-heading">Deposit</h3>
+            <label for="deposit-amount">Deposit amount</label>
+            <input id="deposit-amount" name="amount" inputmode="decimal" placeholder="10.00 to 5000.00" />
+            <button type="submit">Deposit</button>
+          </form>
+
+          <form id="withdraw-form" class="card" aria-labelledby="withdraw-heading" novalidate>
+            <h3 id="withdraw-heading">Withdraw</h3>
+            <label for="withdraw-amount">Withdrawal amount</label>
+            <input id="withdraw-amount" name="amount" inputmode="decimal" placeholder="20.00 minimum" />
+            <label id="forfeit-option" class="check" hidden>
+              <input name="forfeitBonus" type="checkbox" />
+              I understand withdrawing now forfeits my active bonus
+            </label>
+            <button type="submit">Withdraw</button>
+          </form>
+
+          <form id="play-form" class="card" aria-labelledby="play-heading" novalidate>
+            <h3 id="play-heading">Play a round</h3>
+            <label for="stake">Stake</label>
+            <input id="stake" name="stake" inputmode="decimal" placeholder="1.00 to 100.00" />
+            <p class="hint">A win pays twice your stake.</p>
+            <button type="submit">Play</button>
+          </form>
+        </div>
+
+        <section class="card" aria-labelledby="rg-heading">
+          <h3 id="rg-heading">Responsible gaming</h3>
+          <div class="grid">
+            <form id="limit-form" aria-labelledby="limit-heading" novalidate>
+              <h4 id="limit-heading">Daily deposit limit</h4>
+              <p data-testid="limit-status"></p>
+              <p data-testid="limit-pending" class="hint" hidden></p>
+              <label for="limit-amount">New daily limit</label>
+              <input id="limit-amount" name="daily" inputmode="decimal" placeholder="10.00 to 10000.00" />
+              <div class="buttons">
+                <button type="submit">Save limit</button>
+                <button id="remove-limit" type="button" class="secondary">Remove limit</button>
+              </div>
+              <p class="hint">A lower limit starts now. A higher limit, or removing it, starts after 24 hours.</p>
+            </form>
+
+            <form id="break-form" aria-labelledby="break-heading" novalidate>
+              <h4 id="break-heading">Take a break</h4>
+              <label for="break-days">Break length</label>
+              <select id="break-days" name="days">
+                <option value="1">1 day</option>
+                <option value="7">7 days</option>
+                <option value="30">30 days</option>
+              </select>
+              <label class="check">
+                <input name="confirm" type="checkbox" />
+                I understand I can't log in until my break ends
+              </label>
+              <button type="submit" class="danger">Start break</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="card">
+          <table id="transactions">
+            <caption>Transaction history</caption>
+            <thead>
+              <tr>
+                <th scope="col">Time (UTC)</th>
+                <th scope="col">Type</th>
+                <th scope="col">Cash</th>
+                <th scope="col">Bonus</th>
+                <th scope="col">Cash balance</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p id="no-transactions" class="hint">No transactions yet.</p>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
